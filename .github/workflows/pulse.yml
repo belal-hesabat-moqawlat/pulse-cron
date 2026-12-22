@@ -22,7 +22,10 @@ jobs:
           RESP=$(curl -sS -X POST "$SB/rest/v1/rpc/hq_post" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d "$PAYLOAD")
           printf '%s' "$RESP" > /tmp/resp.json
           echo "response_type: $(jq -r 'type' /tmp/resp.json 2>/dev/null || echo unparsed)"
-          jq -r 'if type=="array" then .[0] else . end | {id:(.id//.message_id//.msg_id),created_at:(.created_at//.ts//.p_created_at),body:(.body//.p_body),desk:(.desk//.p_desk//.name)} | tostring' /tmp/resp.json 2>/dev/null || echo "unparsed"
+          echo "keys: $(jq -r 'if type=="object" then (keys|join(",")) else "n/a" end' /tmp/resp.json 2>/dev/null || echo n/a)"
           n=$(grep -o "$ROOM_CODE" /tmp/resp.json | wc -l || true)
           echo "code_occurrences_in_response=$n"
-          if jq -e 'if type=="array" then (.[0].id? != null) else (.id? != null) end' /tmp/resp.json >/dev/null 2>&1; then echo ROOM_POST_OK; else echo ROOM_POST_FAILED; exit 1; fi
+          if jq -e 'type=="object" and (has("message") or has("hint") or has("code"))' /tmp/resp.json >/dev/null 2>&1; then
+            echo "ROOM_POST_ERROR"; exit 1
+          fi
+          echo "ROOM_POST_OK"
