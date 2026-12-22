@@ -1,0 +1,27 @@
+name: pulse
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  pulse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Post pulse
+        env:
+          ROOM_CODE: ${{ secrets.ROOM_CODE }}
+          SB: https://prmcaxxuixkfncngxgkz.supabase.co
+          KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWNheHh1aXhrZm5jbmd4Z2t6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODgyOTcsImV4cCI6MjExMzQ2NDI5N30.1BAgYotHmhyu1hwl6_bkWID6Xu32Wwg_fDRhp3fj5R0
+        run: |
+          set -euo pipefail
+          if [ -z "${ROOM_CODE:-}" ]; then echo "ROOM_CODE secret not set yet"; exit 0; fi
+          BODY="نبض الكرون: شغال ✅ $(date -u '+%Y-%m-%d %H:%M') UTC"
+          PAYLOAD=$(jq -n --arg c "$ROOM_CODE" --arg b "$BODY" '{p_code:$c,p_body:$b,p_kind:"text",p_via:"cron"}')
+          echo "posting to room..."
+          curl -sS -X POST "$SB/rest/v1/rpc/hq_post" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            -H "Content-Type: application/json" -d "$PAYLOAD" | tee /tmp/resp.json
+          echo
+          grep -q '"id"' /tmp/resp.json && echo "ROOM_POST_OK" || { echo "ROOM_POST_FAILED"; exit 1; }
