@@ -17,19 +17,21 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${ROOM_CODE:-}" ]; then echo "ROOM_CODE secret not set yet"; exit 0; fi
+          CODE=$(printf '%s' "$ROOM_CODE" | tr -d '[:space:]')
           BODY="نبض الكرون: شغال $(date -u '+%Y-%m-%d %H:%M') UTC"
-          PAYLOAD=$(jq -n --arg c "$ROOM_CODE" --arg b "$BODY" '{p_code:$c,p_body:$b,p_kind:"room",p_to:null,p_reply_to:null,p_via:null,p_att_url:null,p_att_name:null,p_att_type:null,p_att_size:null}')
+          PAYLOAD=$(jq -n --arg c "$CODE" --arg b "$BODY" '{p_code:$c,p_body:$b,p_kind:"room",p_to:null,p_reply_to:null,p_via:null,p_att_url:null,p_att_name:null,p_att_type:null,p_att_size:null}')
           RESP=$(curl -sS -X POST "$SB/rest/v1/rpc/hq_post" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d "$PAYLOAD")
           printf '%s' "$RESP" > /tmp/resp.json
           TY=$(jq -r 'type' /tmp/resp.json 2>/dev/null || echo unparsed)
           KEYS=$(jq -r 'if type=="object" then (keys|join(",")) else "n/a" end' /tmp/resp.json 2>/dev/null || echo n/a)
-          N=$(grep -o "$ROOM_CODE" /tmp/resp.json | wc -l || true)
+          N=$(grep -o "$CODE" /tmp/resp.json | wc -l || true)
           ERR=$(jq -r 'if type=="object" then (.message // .hint // "") else "" end' /tmp/resp.json 2>/dev/null || echo "")
           {
             echo "### pulse"
             echo "- response_type: $TY"
             echo "- keys: $KEYS"
             echo "- code_occurrences_in_response: $N"
+            echo "- code_length: ${#CODE}"
             if [ -n "$ERR" ]; then echo "- rpc_error: $ERR"; fi
             echo "- body: $BODY"
           } >> "$GITHUB_STEP_SUMMARY"
