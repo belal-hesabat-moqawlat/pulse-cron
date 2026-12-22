@@ -1,7 +1,10 @@
 name: pulse
 on:
-  schedule:
-    - cron: "*/15 * * * *"
+  # The 15-minute schedule is disabled on purpose (2026-12-22): it only proved
+  # the cron runs, and a heartbeat every 15 minutes is noise in the room.
+  # Re-enable it, or replace the body below with the real alert checks.
+  # schedule:
+  #   - cron: "*/15 * * * *"
   workflow_dispatch:
 permissions: {}
 jobs:
