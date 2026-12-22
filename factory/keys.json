@@ -1,0 +1,13 @@
+{
+ "schema": 1,
+ "keys": [
+  {
+   "name": "ROOM_CODE",
+   "where": "repo secret",
+   "used_by": [
+    "pulse.yml#Post pulse"
+   ],
+   "purpose": "نشر رسالة الروم — مش بيتقرا هنا"
+  }
+ ]
+}
