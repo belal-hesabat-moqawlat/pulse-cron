@@ -18,14 +18,20 @@ jobs:
           set -euo pipefail
           if [ -z "${ROOM_CODE:-}" ]; then echo "ROOM_CODE secret not set yet"; exit 0; fi
           BODY="نبض الكرون: شغال $(date -u '+%Y-%m-%d %H:%M') UTC"
-          PAYLOAD=$(jq -n --arg c "$ROOM_CODE" --arg b "$BODY" '{p_code:$c,p_body:$b,p_kind:"text",p_to:null,p_reply_to:null,p_via:null,p_att_url:null,p_att_name:null,p_att_type:null,p_att_size:null}')
+          PAYLOAD=$(jq -n --arg c "$ROOM_CODE" --arg b "$BODY" '{p_code:$c,p_body:$b,p_kind:"room",p_to:null,p_reply_to:null,p_via:null,p_att_url:null,p_att_name:null,p_att_type:null,p_att_size:null}')
           RESP=$(curl -sS -X POST "$SB/rest/v1/rpc/hq_post" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d "$PAYLOAD")
           printf '%s' "$RESP" > /tmp/resp.json
-          echo "response_type: $(jq -r 'type' /tmp/resp.json 2>/dev/null || echo unparsed)"
-          echo "keys: $(jq -r 'if type=="object" then (keys|join(",")) else "n/a" end' /tmp/resp.json 2>/dev/null || echo n/a)"
-          n=$(grep -o "$ROOM_CODE" /tmp/resp.json | wc -l || true)
-          echo "code_occurrences_in_response=$n"
-          if jq -e 'type=="object" and (has("message") or has("hint") or has("code"))' /tmp/resp.json >/dev/null 2>&1; then
-            echo "ROOM_POST_ERROR"; exit 1
-          fi
+          TY=$(jq -r 'type' /tmp/resp.json 2>/dev/null || echo unparsed)
+          KEYS=$(jq -r 'if type=="object" then (keys|join(",")) else "n/a" end' /tmp/resp.json 2>/dev/null || echo n/a)
+          N=$(grep -o "$ROOM_CODE" /tmp/resp.json | wc -l || true)
+          ERR=$(jq -r 'if type=="object" then (.message // .hint // "") else "" end' /tmp/resp.json 2>/dev/null || echo "")
+          {
+            echo "### pulse"
+            echo "- response_type: $TY"
+            echo "- keys: $KEYS"
+            echo "- code_occurrences_in_response: $N"
+            if [ -n "$ERR" ]; then echo "- rpc_error: $ERR"; fi
+            echo "- body: $BODY"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$ERR" ]; then echo "ROOM_POST_ERROR"; exit 1; fi
           echo "ROOM_POST_OK"
