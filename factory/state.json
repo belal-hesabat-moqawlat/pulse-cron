@@ -1,8 +1,13 @@
 {
  "schema": 1,
  "created_at": "2026-12-22T14:20:00Z",
- "run_count": 0,
- "last_run": null,
+ "run_count": 1,
+ "last_run": {
+  "number": "1",
+  "id": "51081264766",
+  "at": "2026-12-22T14:23:26Z",
+  "actor": "belal-hesabat-moqawlat"
+ },
  "stage_timeout_min": 15,
  "max_attempts": 3,
  "items": [
@@ -10,25 +15,82 @@
    "id": "line-audit-001",
    "title": "فحص خط المصنع نفسه: الخدمات والقايمة الموقوفة والعدادات",
    "kind": "audit",
-   "stage": "intake",
-   "entered_at": "2026-12-22T14:20:00Z",
+   "stage": "done",
+   "entered_at": "2026-12-22T14:23:26Z",
    "attempts": 0,
-   "service": null,
+   "service": "audit",
    "reason": null,
-   "history": [],
-   "evidence": {},
-   "source": "seed"
+   "history": [
+    {
+     "at": "2026-12-22T14:23:26Z",
+     "from": "intake",
+     "to": "triage",
+     "why": "استلام",
+     "run": "1"
+    },
+    {
+     "at": "2026-12-22T14:23:26Z",
+     "from": "triage",
+     "to": "dispatch",
+     "why": "فرز: audit",
+     "run": "1"
+    },
+    {
+     "at": "2026-12-22T14:23:26Z",
+     "from": "dispatch",
+     "to": "execute",
+     "why": "توزيع: audit",
+     "run": "1"
+    },
+    {
+     "at": "2026-12-22T14:23:26Z",
+     "from": "execute",
+     "to": "check",
+     "why": "تنفيذ: audit",
+     "run": "1"
+    },
+    {
+     "at": "2026-12-22T14:23:26Z",
+     "from": "check",
+     "to": "deliver",
+     "why": "الفحص أخضر",
+     "run": "1"
+    },
+    {
+     "at": "2026-12-22T14:23:26Z",
+     "from": "deliver",
+     "to": "done",
+     "why": "تسليم",
+     "run": "1"
+    }
+   ],
+   "evidence": {
+    "path": "factory/evidence/audit-1.json",
+    "ok": true,
+    "checks": 7,
+    "delivered_run": "1"
+   },
+   "source": "seed",
+   "delivered_at": "2026-12-22T14:23:26Z"
   },
   {
    "id": "hook-gate",
    "title": "تنزيل بوابة git (هوك) على main",
    "kind": "gate",
-   "stage": "execute",
-   "entered_at": "2026-12-22T07:30:00Z",
+   "stage": "dispatch",
+   "entered_at": "2026-12-22T14:23:26Z",
    "attempts": 0,
    "service": "hooks",
    "reason": null,
-   "history": [],
+   "history": [
+    {
+     "at": "2026-12-22T14:23:26Z",
+     "from": "execute",
+     "to": "dispatch",
+     "why": "الحارس: المنفّذ مش موصول",
+     "run": "1"
+    }
+   ],
    "evidence": {},
    "source": "seed"
   },
@@ -39,11 +101,31 @@
    "stage": "dispatch",
    "entered_at": "2026-12-22T13:50:00Z",
    "attempts": 0,
-   "service": null,
-   "reason": null,
+   "service": "print",
+   "reason": "مستني منفّذ الخدمة print (المرحلة ٢)",
    "history": [],
    "evidence": {},
    "source": "seed"
   }
- ]
+ ],
+ "counters": {
+  "items": 3,
+  "by_stage": {
+   "done": 1,
+   "dispatch": 2
+  },
+  "blocked": 0,
+  "done": 1,
+  "open": 2,
+  "oldest_station_minutes": 33,
+  "repo_commits": 13,
+  "moved_this_run": 7,
+  "caught_by_guard": 1,
+  "added_from_inbox": 0,
+  "services": 18,
+  "services_active": 3,
+  "keys": 1,
+  "keys_unused": 0,
+  "state_sha256": "0467b2c5683b"
+ }
 }

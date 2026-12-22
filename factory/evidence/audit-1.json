@@ -1,0 +1,72 @@
+{
+ "job": "audit.run",
+ "ok": true,
+ "run": {
+  "number": "1",
+  "id": "51081264766",
+  "actor": "belal-hesabat-moqawlat"
+ },
+ "at": "2026-12-22T14:23:26Z",
+ "item": "line-audit-001",
+ "checks": [
+  {
+   "check": "services_have_ids",
+   "ok": true,
+   "detail": "18 خدمة، 18 معرّف فريد"
+  },
+  {
+   "check": "services_have_jobs",
+   "ok": true,
+   "detail": "18 خدمة ليها شغلانة بالاسم"
+  },
+  {
+   "check": "every_service_routed",
+   "ok": true,
+   "detail": "18 خدمة ليها قاعدة توزيع بالاسم"
+  },
+  {
+   "check": "idle_services_listed",
+   "ok": true,
+   "detail": "2 خدمة عليها شغل، 16 مركونة ومكتوبة بالاسم: sales, purchase, stock, treasury, banks, vat, payroll, assets, approvals, print, chart, contracts, costing, users, companies, migration"
+  },
+  {
+   "check": "no_unused_key",
+   "ok": true,
+   "detail": "1 مفتاح، 0 مش مستخدم"
+  },
+  {
+   "check": "items_have_clock",
+   "ok": true,
+   "detail": "3 بند لكل واحد محطة وساعة"
+  },
+  {
+   "check": "blocked_has_reason",
+   "ok": true,
+   "detail": "0 موقوف من غير سبب"
+  }
+ ],
+ "counts": {
+  "services": 18,
+  "active_services": 2,
+  "idle_services": [
+   "sales",
+   "purchase",
+   "stock",
+   "treasury",
+   "banks",
+   "vat",
+   "payroll",
+   "assets",
+   "approvals",
+   "print",
+   "chart",
+   "contracts",
+   "costing",
+   "users",
+   "companies",
+   "migration"
+  ],
+  "keys": 1,
+  "items": 3
+ }
+}
