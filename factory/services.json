@@ -1,0 +1,276 @@
+{
+ "schema": 1,
+ "note": "١٨ خدمة، كل واحدة ليها شغلانة بالاسم وقاعدة توزيع. executor=null يعني المنفّذ مش موصول لسه (المرحلة ٢).",
+ "services": [
+  {
+   "id": "sales",
+   "name": "مبيعات",
+   "job": "sales.build",
+   "executor": null,
+   "kinds": [
+    "screen",
+    "report"
+   ],
+   "words": [
+    "فاتورة بيع",
+    "مبيعات",
+    "sales"
+   ],
+   "keys": []
+  },
+  {
+   "id": "purchase",
+   "name": "مشتريات",
+   "job": "purchase.build",
+   "executor": null,
+   "kinds": [
+    "screen"
+   ],
+   "words": [
+    "مشتريات",
+    "purchase"
+   ],
+   "keys": []
+  },
+  {
+   "id": "stock",
+   "name": "مخازن",
+   "job": "stock.build",
+   "executor": null,
+   "kinds": [
+    "screen"
+   ],
+   "words": [
+    "مخزن",
+    "صرف مخزن",
+    "stock"
+   ],
+   "keys": []
+  },
+  {
+   "id": "treasury",
+   "name": "خزينة",
+   "job": "treasury.build",
+   "executor": null,
+   "kinds": [
+    "screen"
+   ],
+   "words": [
+    "خزينة",
+    "سند قبض",
+    "سند صرف",
+    "treasury"
+   ],
+   "keys": []
+  },
+  {
+   "id": "banks",
+   "name": "بنوك وشيكات",
+   "job": "banks.build",
+   "executor": null,
+   "kinds": [
+    "screen"
+   ],
+   "words": [
+    "بنك",
+    "شيك",
+    "banks"
+   ],
+   "keys": []
+  },
+  {
+   "id": "vat",
+   "name": "ضريبة القيمة المضافة",
+   "job": "vat.build",
+   "executor": null,
+   "kinds": [
+    "migration",
+    "report"
+   ],
+   "words": [
+    "ضريبة",
+    "vat"
+   ],
+   "keys": []
+  },
+  {
+   "id": "payroll",
+   "name": "رواتب",
+   "job": "payroll.build",
+   "executor": null,
+   "kinds": [
+    "screen"
+   ],
+   "words": [
+    "رواتب",
+    "payroll"
+   ],
+   "keys": []
+  },
+  {
+   "id": "assets",
+   "name": "أصول ثابتة",
+   "job": "assets.build",
+   "executor": null,
+   "kinds": [
+    "screen"
+   ],
+   "words": [
+    "أصول",
+    "إهلاك",
+    "assets"
+   ],
+   "keys": []
+  },
+  {
+   "id": "approvals",
+   "name": "اعتمادات",
+   "job": "approvals.build",
+   "executor": null,
+   "kinds": [
+    "screen"
+   ],
+   "words": [
+    "اعتماد",
+    "موافقة",
+    "approval"
+   ],
+   "keys": []
+  },
+  {
+   "id": "audit",
+   "name": "تدقيق",
+   "job": "audit.run",
+   "executor": "audit",
+   "kinds": [
+    "audit"
+   ],
+   "words": [
+    "تدقيق",
+    "خط المصنع",
+    "audit"
+   ],
+   "keys": []
+  },
+  {
+   "id": "print",
+   "name": "طباعة وترويسات",
+   "job": "print.build",
+   "executor": null,
+   "kinds": [
+    "report"
+   ],
+   "words": [
+    "ترويسة",
+    "طباعة",
+    "print"
+   ],
+   "keys": []
+  },
+  {
+   "id": "chart",
+   "name": "تقارير",
+   "job": "chart.build",
+   "executor": null,
+   "kinds": [
+    "report"
+   ],
+   "words": [
+    "تقرير",
+    "chart"
+   ],
+   "keys": []
+  },
+  {
+   "id": "contracts",
+   "name": "عقود ومشاريع",
+   "job": "contracts.build",
+   "executor": null,
+   "kinds": [
+    "screen"
+   ],
+   "words": [
+    "عقد",
+    "مشروع",
+    "contract"
+   ],
+   "keys": []
+  },
+  {
+   "id": "costing",
+   "name": "تكاليف",
+   "job": "costing.build",
+   "executor": null,
+   "kinds": [
+    "report"
+   ],
+   "words": [
+    "تكلفة",
+    "costing"
+   ],
+   "keys": []
+  },
+  {
+   "id": "users",
+   "name": "مستخدمين وصلاحيات",
+   "job": "users.build",
+   "executor": null,
+   "kinds": [
+    "gate"
+   ],
+   "words": [
+    "صلاحية",
+    "مستخدم",
+    "permission"
+   ],
+   "keys": []
+  },
+  {
+   "id": "companies",
+   "name": "شركات وفروع",
+   "job": "companies.build",
+   "executor": null,
+   "kinds": [
+    "screen"
+   ],
+   "words": [
+    "شركة",
+    "فرع",
+    "company"
+   ],
+   "keys": []
+  },
+  {
+   "id": "migration",
+   "name": "ترحيل وبيانات",
+   "job": "migration.run",
+   "executor": null,
+   "kinds": [
+    "migration"
+   ],
+   "words": [
+    "ترحيل",
+    "ميجريشن",
+    "migration"
+   ],
+   "keys": []
+  },
+  {
+   "id": "hooks",
+   "name": "بوابات git والحراس",
+   "job": "hooks.run",
+   "executor": null,
+   "kinds": [
+    "gate"
+   ],
+   "words": [
+    "هوك",
+    "commit-msg",
+    "حارس",
+    "بوابة",
+    "gate"
+   ],
+   "keys": []
+  }
+ ]
+}
