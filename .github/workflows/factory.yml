@@ -1,0 +1,77 @@
+name: factory
+
+# خط سير المصنع — كل حاجة من هنا، مفيش لاب ومفيش n8n.
+# كل ١٠ دقايق: البنود بتتحرك على المحطات، الحارس بياخد اللي قعد أكتر من ١٥ دقيقة،
+# الحالة بتتحفظ في الريبو، وسطر الحالة بينزل الروم بنفس طريق pulse.yml (ROOM_CODE).
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: factory-line
+  cancel-in-progress: false
+
+jobs:
+  line:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run the line
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ID: ${{ github.run_id }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          python3 factory/engine.py \
+            --state factory/state.json \
+            --services factory/services.json \
+            --keys factory/keys.json \
+            --inbox factory/inbox \
+            --evidence factory/evidence
+
+      - name: Status line
+        run: |
+          set -euo pipefail
+          LINE=$(jq -r '"الخط: \(.counters.items) بند · \(.counters.open) شغال · \(.counters.blocked) موقوف · \(.counters.done) خلص · أطول قعدة \(.counters.oldest_station_minutes)د · رن #\(.last_run.number)"' factory/state.json)
+          echo "LINE=$LINE" >> "$GITHUB_ENV"
+          echo "$LINE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post the status line to the room
+        env:
+          ROOM_CODE: ${{ secrets.ROOM_CODE }}
+          SB: https://prmcaxxuixkfncngxgkz.supabase.co
+          KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWNheHh1aXhrZm5jbmd4Z2t6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODgyOTcsImV4cCI6MjExMzQ2NDI5N30.1BAgYotHmhyu1hwl6_bkWID6Xu32Wwg_fDRhp3fj5R0
+          LINE: ${{ env.LINE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ROOM_CODE:-}" ]; then echo "ROOM_CODE secret not set — skipping the room post"; exit 0; fi
+          CODE=$(printf '%s' "$ROOM_CODE" | tr -d '[:space:]')
+          PAYLOAD=$(jq -n --arg c "$CODE" --arg b "$LINE" '{p_code:$c,p_body:$b,p_kind:"room",p_to:null,p_reply_to:null,p_via:null,p_att_url:null,p_att_name:null,p_att_type:null,p_att_size:null}')
+          RESP=$(curl -sS -X POST "$SB/rest/v1/rpc/hq_post" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d "$PAYLOAD")
+          printf '%s' "$RESP" > /tmp/resp.json
+          if jq -e 'if type=="object" then (.message // .hint // empty) else empty end' /tmp/resp.json >/dev/null 2>&1; then
+            echo "ROOM_POST_ERROR"; jq -r '.message // .hint' /tmp/resp.json; exit 1
+          fi
+          echo "ROOM_POST_OK"
+
+      - name: Save state
+        run: |
+          set -euo pipefail
+          git config user.name "factory-bot"
+          git config user.email "factory-bot@users.noreply.github.com"
+          git add factory
+          if git diff --cached --quiet; then
+            echo "state unchanged"
+          else
+            git commit -q -m "factory: run #${{ github.run_number }} — state"
+            git push -q
+          fi
