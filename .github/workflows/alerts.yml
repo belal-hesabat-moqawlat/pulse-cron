@@ -1,0 +1,225 @@
+name: alerts
+
+# التنبيهات الأربعة للفرق: main اتحرك / مكتب واقف ٣٠ دقيقة / تست أحمر على main / عدّاد الموانع.
+# بتشتغل كل ١٠ دقايق، وبتحفظ آخر حالة في alerts/state.json جوه الريبو عشان ما تكررش نفس التنبيه.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run alerts
+        env:
+          ROOM_CODE: ${{ secrets.ROOM_CODE }}
+          LEDGIO_TOKEN: ${{ secrets.LEDGIO_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+          SB: https://prmcaxxuixkfncngxgkz.supabase.co
+          KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWNheHh1aXhrZm5jbmd4Z2t6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODgyOTcsImV4cCI6MjExMzQ2NDI5N30.1BAgYotHmhyu1hwl6_bkWID6Xu32Wwg_fDRhp3fj5R0
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime, urllib.request
+
+          SB = os.environ["SB"]; KEY = os.environ["KEY"]
+          CODE = (os.environ.get("ROOM_CODE") or "").strip()
+          TOK = (os.environ.get("LEDGIO_TOKEN") or os.environ.get("GH_PAT") or "").strip()
+          REPO = "belal-hesabat-moqawlat/ledgio-erp"
+          NOW = datetime.datetime.now(datetime.timezone.utc)
+          RUN_ID = os.environ.get("GITHUB_RUN_ID", "local")
+          STATE_PATH = "alerts/state.json"
+          LOG_PATH = "alerts/last-run.json"
+          IDLE_MIN = 30
+
+          out = {"run_id": RUN_ID, "at": NOW.isoformat(), "notes": [], "errors": [],
+                 "alerts": [], "posts": [], "feed_rows": 0, "feed_sample": None, "desks": None}
+
+          def load_state():
+              try:
+                  with open(STATE_PATH) as f:
+                      return json.load(f)
+              except Exception:
+                  return {}
+
+          def rpc(fn, payload):
+              req = urllib.request.Request(SB + "/rest/v1/rpc/" + fn,
+                  data=json.dumps(payload).encode(),
+                  headers={"apikey": KEY, "Authorization": "Bearer " + KEY,
+                           "Content-Type": "application/json"}, method="POST")
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  body = r.read().decode()
+              return json.loads(body) if body.strip() else None
+
+          def gh(path):
+              req = urllib.request.Request("https://api.github.com" + path,
+                  headers={"Authorization": "Bearer " + TOK,
+                           "Accept": "application/vnd.github+json",
+                           "X-GitHub-Api-Version": "2022-11-28",
+                           "User-Agent": "pulse-alerts"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.loads(r.read().decode())
+
+          def post(body):
+              body = body[:1900]
+              resp = rpc("hq_post", {"p_code": CODE, "p_body": body, "p_kind": "room",
+                  "p_to": None, "p_reply_to": None, "p_via": None,
+                  "p_att_url": None, "p_att_name": None, "p_att_type": None, "p_att_size": None})
+              out["posts"].append({"body": body, "resp": resp})
+              return resp
+
+          def rows_of(obj):
+              if isinstance(obj, list):
+                  return [r for r in obj if isinstance(r, dict)]
+              if isinstance(obj, dict):
+                  for v in obj.values():
+                      if isinstance(v, list) and v and isinstance(v[0], dict):
+                          return v
+                  return [obj]
+              return []
+
+          def pick(d, names):
+              for n in names:
+                  if isinstance(d, dict) and d.get(n) not in (None, ""):
+                      return d[n]
+              return None
+
+          def parse_ts(v):
+              if v is None:
+                  return None
+              if isinstance(v, (int, float)):
+                  return datetime.datetime.fromtimestamp(v, datetime.timezone.utc)
+              s = str(v).replace("Z", "+00:00")
+              try:
+                  t = datetime.datetime.fromisoformat(s)
+              except Exception:
+                  return None
+              if t.tzinfo is None:
+                  t = t.replace(tzinfo=datetime.timezone.utc)
+              return t
+
+          TS_KEYS = ["created_at", "p_created_at", "inserted_at", "ts", "at", "time", "sent_at"]
+          DESK_KEYS = ["desk", "p_desk", "desk_name", "p_from", "from", "author", "sender",
+                       "display_name", "handle", "nick", "name"]
+          BODY_KEYS = ["body", "p_body", "text", "message", "content", "msg"]
+
+          state = load_state()
+          if not CODE:
+              out["errors"].append("ROOM_CODE secret missing")
+          print("state before:", json.dumps(state, ensure_ascii=False)[:400])
+
+          if not TOK:
+              out["notes"].append("no token for ledgio-erp: alerts 1 and 3 skipped")
+          else:
+              try:
+                  c = gh("/repos/%s/commits?sha=main&per_page=1" % REPO)
+                  sha = c[0]["sha"]
+                  msg = (c[0]["commit"]["message"] or "").splitlines()[0][:200]
+                  who = c[0]["commit"]["author"]["name"]
+                  when = c[0]["commit"]["author"]["date"]
+                  prev = state.get("main_sha")
+                  out["alerts"].append({"alert": "main_moved", "sha": sha, "prev": prev, "message": msg})
+                  if prev is None:
+                      state["main_sha"] = sha
+                      out["notes"].append("main baseline set " + sha[:7])
+                  elif sha != prev:
+                      if CODE:
+                          post("main اتحرك: %s — %s — %s — %s" % (sha[:7], msg, who, when))
+                      state["main_sha"] = sha
+              except Exception as e:
+                  out["errors"].append("main_moved: %s" % e)
+
+              try:
+                  runs = gh("/repos/%s/actions/runs?branch=main&status=failure&per_page=1" % REPO)
+                  rr = (runs.get("workflow_runs") or [])
+                  if rr:
+                      r0 = rr[0]
+                      rid = r0["id"]
+                      if state.get("red_run") != rid:
+                          if CODE:
+                              post("تست أحمر على main: %s — run %s — %s" % (r0.get("name"), rid, r0.get("html_url")))
+                          state["red_run"] = rid
+                          out["alerts"].append({"alert": "red_test", "run": rid, "name": r0.get("name")})
+                      else:
+                          out["notes"].append("red test already reported run %s" % rid)
+                  else:
+                      out["notes"].append("no failed runs on main")
+              except Exception as e:
+                  out["errors"].append("red_test: %s" % e)
+
+          try:
+              if CODE:
+                  feed = rpc("hq_feed", {"p_code": CODE})
+                  rows = rows_of(feed)
+                  out["feed_rows"] = len(rows)
+                  if rows:
+                      out["feed_sample"] = {k: str(rows[0][k])[:200] for k in list(rows[0].keys())[:20]}
+                  try:
+                      out["desks"] = rpc("hq_desks", {"p_code": CODE})
+                  except Exception as e:
+                      out["notes"].append("hq_desks failed: %s" % e)
+                  last = {}
+                  for r in rows:
+                      t = parse_ts(pick(r, TS_KEYS))
+                      d = pick(r, DESK_KEYS)
+                      if t is None or d is None:
+                          continue
+                      d = str(d)
+                      if d not in last or t > last[d]:
+                          last[d] = t
+                  idle_state = state.setdefault("idle", {})
+                  for d, t in sorted(last.items()):
+                      mins = int((NOW - t).total_seconds() // 60)
+                      key = t.isoformat()
+                      if mins >= IDLE_MIN and idle_state.get(d) != key:
+                          if CODE:
+                              post("مكتب %s ساكت من %d دقيقة (آخر رسالة %s UTC)" % (d, mins, t.strftime("%H:%M")))
+                          idle_state[d] = key
+                          out["alerts"].append({"alert": "desk_idle", "desk": d, "minutes": mins})
+                  for d in list(idle_state.keys()):
+                      if d not in last:
+                          idle_state.pop(d)
+          except Exception as e:
+              out["errors"].append("idle: %s" % e)
+
+          try:
+              with open("alerts/blockers.json") as f:
+                  b = json.load(f)
+              total = int(b.get("total", 8)); op = int(b.get("open", -1))
+              if op >= 0 and state.get("blockers_open") != op:
+                  if CODE:
+                      post("الموانع: فاضل %d من %d" % (op, total))
+                  state["blockers_open"] = op
+                  out["alerts"].append({"alert": "blockers", "open": op, "total": total})
+          except FileNotFoundError:
+              out["notes"].append("blockers source not configured (alerts/blockers.json missing)")
+          except Exception as e:
+              out["errors"].append("blockers: %s" % e)
+
+          if not state.get("booted") and CODE:
+              post("تنبيهات الفرق اشتغلت: (١) main اتحرك (٢) مكتب واقف ٣٠ دقيقة (٣) تست أحمر على main. الباقي هينزل هنا لوحده.")
+              state["booted"] = True
+
+          os.makedirs("alerts", exist_ok=True)
+          with open(STATE_PATH, "w") as f:
+              json.dump(state, f, ensure_ascii=False, indent=1, sort_keys=True)
+          with open(LOG_PATH, "w") as f:
+              json.dump(out, f, ensure_ascii=False, indent=1)
+          print(json.dumps(out, ensure_ascii=False)[:3000])
+          PY
+      - name: Save state
+        run: |
+          git config user.name "pulse-alerts"
+          git config user.email "pulse-alerts@users.noreply.github.com"
+          git add -A alerts
+          git commit -m "alerts state $(date -u +%FT%TZ)" || echo "nothing to commit"
+          git push || echo "push failed"
