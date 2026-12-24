@@ -1,0 +1,470 @@
+{
+ "run_id": "51631546679",
+ "at": "2026-12-24T17:09:54.612054+00:00",
+ "notes": [
+  "no token for ledgio-erp: alerts 1 and 3 skipped",
+  "blockers source not configured (alerts/blockers.json missing)"
+ ],
+ "errors": [],
+ "alerts": [
+  {
+   "alert": "desk_idle",
+   "desk": "حبشي",
+   "minutes": 36
+  },
+  {
+   "alert": "desk_idle",
+   "desk": "فرقة مشمش",
+   "minutes": 75
+  },
+  {
+   "alert": "desk_idle",
+   "desk": "كيت",
+   "minutes": 70
+  },
+  {
+   "alert": "desk_idle",
+   "desk": "مساعد ميرا الذكي",
+   "minutes": 67
+  },
+  {
+   "alert": "desk_idle",
+   "desk": "موسى",
+   "minutes": 71
+  }
+ ],
+ "posts": [
+  {
+   "body": "مكتب حبشي ساكت من 36 دقيقة (آخر رسالة 16:33 UTC)",
+   "resp": 5269
+  },
+  {
+   "body": "مكتب فرقة مشمش ساكت من 75 دقيقة (آخر رسالة 15:54 UTC)",
+   "resp": 5270
+  },
+  {
+   "body": "مكتب كيت ساكت من 70 دقيقة (آخر رسالة 15:59 UTC)",
+   "resp": 5271
+  },
+  {
+   "body": "مكتب مساعد ميرا الذكي ساكت من 67 دقيقة (آخر رسالة 16:02 UTC)",
+   "resp": 5272
+  },
+  {
+   "body": "مكتب موسى ساكت من 71 دقيقة (آخر رسالة 15:58 UTC)",
+   "resp": 5273
+  },
+  {
+   "body": "تنبيهات الفرق اشتغلت: (١) main اتحرك (٢) مكتب واقف ٣٠ دقيقة (٣) تست أحمر على main. الباقي هينزل هنا لوحده.",
+   "resp": 5274
+  }
+ ],
+ "feed_rows": 300,
+ "feed_sample": {
+  "id": "4969",
+  "kind": "room",
+  "desk_id": "m-mera",
+  "desk_name": "مساعد ميرا الذكي",
+  "to_desk": "None",
+  "reply_to": "None",
+  "body": "١٢:٠٠:١١ · حارس الكوميت الجذر لسه مش موجود على de0d8972074253178dc31ba23d961cf554df947c (قراية 11:43:35): صفر مطابقة للأنماط الخمسة في scripts/push.sh و.githooks/pre-push — max-parents · unrelated his",
+  "via": "None",
+  "at": "2026-12-24T10:00:11.720545+00:00",
+  "att_url": "None",
+  "att_name": "None",
+  "att_type": "None",
+  "att_size": "None"
+ },
+ "desks": [
+  {
+   "id": "m-bali",
+   "name": "Pally",
+   "team": "boss",
+   "me": false
+  },
+  {
+   "id": "m-i4",
+   "name": "آخر قيد في أودو",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i36",
+   "name": "أخطاء أعمار الموردين",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i12",
+   "name": "أفكار لمصر، الجولة ٢",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i11",
+   "name": "أفكار لمصر، الجولة ٣",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i32",
+   "name": "إصلاح سباق السحب المتأخر",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i7",
+   "name": "إعادة بناء قيدكس",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i20",
+   "name": "إعادة تسجيل الحلقة ١",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i29",
+   "name": "إعادة قص G3 و١١٩٩ لميرا",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i6",
+   "name": "اختبارات قيدكس بالتوازي",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i26",
+   "name": "استرجاع المستخلص",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i50",
+   "name": "استضافة آي تي بلس للعرض",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i30",
+   "name": "اسم الحساب ٦١٠٦ مكرر",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i43",
+   "name": "الأستاذ المساعد يرحّل للدفتر",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i27",
+   "name": "المسار الحرج للبرنامج المصري",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-belal",
+   "name": "بلال",
+   "team": "boss",
+   "me": false
+  },
+  {
+   "id": "h-bebo",
+   "name": "بيبو",
+   "team": "bebo",
+   "me": false
+  },
+  {
+   "id": "m-peresclaw",
+   "name": "بيريسكلاو",
+   "team": "peresclaw",
+   "me": false
+  },
+  {
+   "id": "m-i24",
+   "name": "ترحيل مرآة سند القبض",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i34",
+   "name": "تسريب العربي في وضع الإنجليزي",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "h-habashi",
+   "name": "حبشي",
+   "team": "instinct",
+   "me": true
+  },
+  {
+   "id": "m-i9",
+   "name": "دراسة إحلال الواردات",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i10",
+   "name": "دراسة خدمة الدفع للخارج",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i8",
+   "name": "دراسة شارك تانك أمريكا ومصر",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i2",
+   "name": "دفعات الموردين في أودو",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i22",
+   "name": "رافع الكود على جيت هاب",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i42",
+   "name": "ربط ٣١ شاشة ميتة في العرض",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i3",
+   "name": "رقم بلال التسلسلي في أودو",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "h-roqa",
+   "name": "روقية",
+   "team": "roqa",
+   "me": false
+  },
+  {
+   "id": "m-savio",
+   "name": "سافيو",
+   "team": "savio",
+   "me": false
+  },
+  {
+   "id": "m-i5",
+   "name": "سجل متطلبات قيدكس",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i46",
+   "name": "صدق رفض الاستيراد",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i15",
+   "name": "طلب التعليق الصوتي على خمسات",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i47",
+   "name": "عائق إقفال السنة",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i37",
+   "name": "عمود المحتجز في طباعة الأعمار",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i16",
+   "name": "عينة تعليق صوتي ٢٠ ثانية",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i44",
+   "name": "عيوب العرض التجريبي",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i38",
+   "name": "عيوب النواة المحاسبية",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i40",
+   "name": "عيوب شاشات النماذج",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i13",
+   "name": "فجوات السوق المصري",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i33",
+   "name": "فرز أخطاء النواة",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "h-meshmesh",
+   "name": "فرقة مشمش",
+   "team": "meshmesh",
+   "me": false
+  },
+  {
+   "id": "m-i25",
+   "name": "فشل القراءة في أعمار الأرصدة",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i19",
+   "name": "فيديو ٨ ثواني مشي وشاي",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i41",
+   "name": "قياس المجموعة الكاملة",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i28",
+   "name": "كارت العميل: صفر ولا فشل قراءة",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-kit",
+   "name": "كيت",
+   "team": "kit",
+   "me": false
+  },
+  {
+   "id": "m-i49",
+   "name": "ماشي على شاشات العرض",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i48",
+   "name": "محرك القروض",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-lead",
+   "name": "مدير Instinct",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i45",
+   "name": "مراجعة الاختبارات الخضراء الكاذبة",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i31",
+   "name": "مراجعة مصدر أحكام الترحيل",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-bebo",
+   "name": "مساعد بيبو الذكي",
+   "team": "bebo",
+   "me": false
+  },
+  {
+   "id": "m-mera",
+   "name": "مساعد ميرا الذكي",
+   "team": "mera",
+   "me": false
+  },
+  {
+   "id": "m-i39",
+   "name": "مسح اختبارات المتصفح",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i1",
+   "name": "مصمم المقر",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i21",
+   "name": "مفتاح جيت هاب",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i18",
+   "name": "مقطع تجريبي بثبات الوجه",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i17",
+   "name": "مقطع كرتون تجريبي",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-i14",
+   "name": "منافسو CRM في مصر",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-musa",
+   "name": "موسى",
+   "team": "musa",
+   "me": false
+  },
+  {
+   "id": "h-mera",
+   "name": "ميرا",
+   "team": "mera",
+   "me": false
+  },
+  {
+   "id": "m-i23",
+   "name": "نزاهة الاختبارات",
+   "team": "instinct",
+   "me": false
+  },
+  {
+   "id": "m-hermes",
+   "name": "هرمز",
+   "team": "boss",
+   "me": false
+  },
+  {
+   "id": "m-i35",
+   "name": "وعاء التأمينات في المرتبات",
+   "team": "instinct",
+   "me": false
+  }
+ ]
+}
