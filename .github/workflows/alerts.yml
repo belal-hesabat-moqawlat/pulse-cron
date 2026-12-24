@@ -234,6 +234,19 @@ jobs:
           except Exception as e:
               out["errors"].append("blockers: %s" % e)
 
+          if out["posts"] and CODE:
+              try:
+                  feed2 = rpc("hq_feed", {"p_code": CODE})
+                  ids = set()
+                  for r in rows_of(feed2):
+                      v = pick(r, ["id"])
+                      if v is not None:
+                          ids.add(str(v))
+                  got = [str(p.get("resp")) for p in out["posts"] if str(p.get("resp")) in ids]
+                  out["readback"] = {"posted": len(out["posts"]), "found_in_feed": len(got), "ids": got}
+              except Exception as e:
+                  out["notes"].append("readback failed: %s" % e)
+
           if not state.get("booted") and CODE:
               post("تنبيهات الفرق اشتغلت: (١) main اتحرك (٢) مكتب واقف ٣٠ دقيقة (٣) تست أحمر على main. الباقي هينزل هنا لوحده.")
               state["booted"] = True
