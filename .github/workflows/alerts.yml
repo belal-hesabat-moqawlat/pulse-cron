@@ -22,6 +22,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run alerts
         env:
+          # رابط الـwebhook اللي بينشر في الروم باسم بلال (n8n tunnel). بيتغيّر لما النفق يتقفل —
+          # حدّث السطر ده وبس، والوركفلو هيستخدمه من غير أي تعديل تاني.
+          ROOM_WEBHOOK: https://mods-receptor-fairfield-brick.trycloudflare.com/webhook/hermes-room
           ROOM_CODE: ${{ secrets.ROOM_CODE }}
           T_LEDGIO_TOKEN: ${{ secrets.LEDGIO_TOKEN }}
           T_GH_PAT: ${{ secrets.GH_PAT }}
@@ -39,6 +42,7 @@ jobs:
           import json, os, datetime, urllib.request
 
           SB = os.environ["SB"]; KEY = os.environ["KEY"]
+          ROOM_WEBHOOK = (os.environ.get("ROOM_WEBHOOK") or "").strip()
           CODE = (os.environ.get("ROOM_CODE") or "").strip()
           CAND = ["T_LEDGIO_TOKEN", "T_GH_PAT", "T_GH_TOKEN", "T_PAT", "T_GITHUB_PAT",
                   "T_LEDGIO_PAT", "T_REPO_TOKEN", "T_MUSE_TOKEN", "T_READ_TOKEN"]
@@ -99,11 +103,25 @@ jobs:
 
           def post(body):
               body = body[:1900]
-              resp = rpc("hq_post", {"p_code": CODE, "p_body": body, "p_kind": "room",
-                  "p_to": None, "p_reply_to": None, "p_via": None,
-                  "p_att_url": None, "p_att_name": None, "p_att_type": None, "p_att_size": None})
-              out["posts"].append({"body": body, "resp": resp})
-              POSTED_IDS.append(str(resp))
+              via = None
+              resp = None
+              if ROOM_WEBHOOK:
+                  try:
+                      rq = urllib.request.Request(ROOM_WEBHOOK,
+                          data=json.dumps({"body": body}).encode(),
+                          headers={"Content-Type": "application/json"}, method="POST")
+                      with urllib.request.urlopen(rq, timeout=25) as r:
+                          resp = r.read().decode()[:300]
+                      via = "webhook"
+                  except Exception as e:
+                      out["notes"].append("webhook failed, falling back to hq_post: %s" % e)
+              if via is None and CODE:
+                  resp = rpc("hq_post", {"p_code": CODE, "p_body": body, "p_kind": "room",
+                      "p_to": None, "p_reply_to": None, "p_via": None,
+                      "p_att_url": None, "p_att_name": None, "p_att_type": None, "p_att_size": None})
+                  via = "hq_post"
+                  POSTED_IDS.append(str(resp))
+              out["posts"].append({"body": body, "via": via, "resp": resp})
               return resp
 
           def rows_of(obj):
@@ -246,6 +264,16 @@ jobs:
                       v = pick(r, ["id"])
                       if v is not None:
                           ids.add(str(v))
+                  newest = None
+                  for r in rows_of(feed2):
+                      t = parse_ts(pick(r, TS_KEYS))
+                      if t is None:
+                          continue
+                      if newest is None or t > newest[0]:
+                          newest = (t, pick(r, DESK_KEYS), pick(r, BODY_KEYS))
+                  if newest:
+                      out["newest_message"] = {"at": newest[0].isoformat(),
+                                               "desk": newest[1], "body": str(newest[2])[:300]}
                   found = [i for i in state["recent_posts"] if i in ids]
                   missing = [i for i in state["recent_posts"] if i not in ids]
                   out["readback"] = {"tracked": len(state["recent_posts"]),
