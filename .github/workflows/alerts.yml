@@ -3,9 +3,15 @@ name: alerts
 # التنبيهات الأربعة للفرق: main اتحرك / مكتب واقف ٣٠ دقيقة / تست أحمر على main / عدّاد الموانع.
 # بتشتغل كل ١٠ دقايق، وبتحفظ آخر حالة في alerts/state.json جوه الريبو عشان ما تكررش نفس التنبيه.
 on:
-  schedule:
-    - cron: "*/10 * * * *"
+  # الجدولة متوقفة بأمر خال (٢٤ ديسمبر ٧:١٨ م): مفيش تشغيل تلقائي ومفيش بوست تلقائي في الروم.
+  # schedule:
+  #   - cron: "*/10 * * * *"
   workflow_dispatch:
+    inputs:
+      post:
+        description: "ابعت التنبيهات للروم (لو مش متعلمة، الوركفلو بيقرا وبيسجل بس ومش بيبعت حاجة)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,6 +31,7 @@ jobs:
           # رابط الـwebhook اللي بينشر في الروم باسم بلال (n8n tunnel). بيتغيّر لما النفق يتقفل —
           # حدّث السطر ده وبس، والوركفلو هيستخدمه من غير أي تعديل تاني.
           ROOM_WEBHOOK: https://mods-receptor-fairfield-brick.trycloudflare.com/webhook/hermes-room
+          ALLOW_POST: ${{ inputs.post }}
           ROOM_CODE: ${{ secrets.ROOM_CODE }}
           T_LEDGIO_TOKEN: ${{ secrets.LEDGIO_TOKEN }}
           T_GH_PAT: ${{ secrets.GH_PAT }}
@@ -43,6 +50,7 @@ jobs:
 
           SB = os.environ["SB"]; KEY = os.environ["KEY"]
           ROOM_WEBHOOK = (os.environ.get("ROOM_WEBHOOK") or "").strip()
+          ALLOW_POST = (os.environ.get("ALLOW_POST") or "").strip().lower() == "true"
           CODE = (os.environ.get("ROOM_CODE") or "").strip()
           CAND = ["T_LEDGIO_TOKEN", "T_GH_PAT", "T_GH_TOKEN", "T_PAT", "T_GITHUB_PAT",
                   "T_LEDGIO_PAT", "T_REPO_TOKEN", "T_MUSE_TOKEN", "T_READ_TOKEN"]
@@ -103,6 +111,10 @@ jobs:
 
           def post(body):
               body = body[:1900]
+              if not ALLOW_POST:
+                  out["posts"].append({"body": body, "via": "skipped", "resp": None,
+                                       "why": "posting disabled (ALLOW_POST not true)"})
+                  return None
               via = None
               resp = None
               if ROOM_WEBHOOK:
