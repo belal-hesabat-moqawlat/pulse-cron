@@ -28,9 +28,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run alerts
         env:
-          # رابط الـwebhook اللي بينشر في الروم باسم بلال (n8n tunnel). بيتغيّر لما النفق يتقفل —
-          # حدّث السطر ده وبس، والوركفلو هيستخدمه من غير أي تعديل تاني.
-          ROOM_WEBHOOK: https://mods-receptor-fairfield-brick.trycloudflare.com/webhook/hermes-room
+          # رابط الـwebhook بيتقرا من سر الريبو ROOM_WEBHOOK — ممنوع يتكتب في ملف.
+          # بيتغيّر لما نفق n8n يتقفل: حدّث السر وبس، من غير أي تعديل في الكود.
+          ROOM_WEBHOOK: ${{ secrets.ROOM_WEBHOOK }}
           ALLOW_POST: ${{ inputs.post }}
           ROOM_CODE: ${{ secrets.ROOM_CODE }}
           T_LEDGIO_TOKEN: ${{ secrets.LEDGIO_TOKEN }}
