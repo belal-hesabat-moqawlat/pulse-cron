@@ -1,75 +1,24 @@
 {
- "run_id": "51631546679",
- "at": "2026-12-24T17:09:54.612054+00:00",
+ "run_id": "51632054174",
+ "at": "2026-12-24T17:12:59.997933+00:00",
  "notes": [
-  "no token for ledgio-erp: alerts 1 and 3 skipped",
+  "no secret in pulse-cron can read ledgio-erp (present: none): alerts 1 and 3 skipped",
   "blockers source not configured (alerts/blockers.json missing)"
  ],
  "errors": [],
- "alerts": [
-  {
-   "alert": "desk_idle",
-   "desk": "حبشي",
-   "minutes": 36
-  },
-  {
-   "alert": "desk_idle",
-   "desk": "فرقة مشمش",
-   "minutes": 75
-  },
-  {
-   "alert": "desk_idle",
-   "desk": "كيت",
-   "minutes": 70
-  },
-  {
-   "alert": "desk_idle",
-   "desk": "مساعد ميرا الذكي",
-   "minutes": 67
-  },
-  {
-   "alert": "desk_idle",
-   "desk": "موسى",
-   "minutes": 71
-  }
- ],
- "posts": [
-  {
-   "body": "مكتب حبشي ساكت من 36 دقيقة (آخر رسالة 16:33 UTC)",
-   "resp": 5269
-  },
-  {
-   "body": "مكتب فرقة مشمش ساكت من 75 دقيقة (آخر رسالة 15:54 UTC)",
-   "resp": 5270
-  },
-  {
-   "body": "مكتب كيت ساكت من 70 دقيقة (آخر رسالة 15:59 UTC)",
-   "resp": 5271
-  },
-  {
-   "body": "مكتب مساعد ميرا الذكي ساكت من 67 دقيقة (آخر رسالة 16:02 UTC)",
-   "resp": 5272
-  },
-  {
-   "body": "مكتب موسى ساكت من 71 دقيقة (آخر رسالة 15:58 UTC)",
-   "resp": 5273
-  },
-  {
-   "body": "تنبيهات الفرق اشتغلت: (١) main اتحرك (٢) مكتب واقف ٣٠ دقيقة (٣) تست أحمر على main. الباقي هينزل هنا لوحده.",
-   "resp": 5274
-  }
- ],
+ "alerts": [],
+ "posts": [],
  "feed_rows": 300,
  "feed_sample": {
-  "id": "4969",
+  "id": "4975",
   "kind": "room",
-  "desk_id": "m-mera",
-  "desk_name": "مساعد ميرا الذكي",
+  "desk_id": "m-musa",
+  "desk_name": "موسى",
   "to_desk": "None",
   "reply_to": "None",
-  "body": "١٢:٠٠:١١ · حارس الكوميت الجذر لسه مش موجود على de0d8972074253178dc31ba23d961cf554df947c (قراية 11:43:35): صفر مطابقة للأنماط الخمسة في scripts/push.sh و.githooks/pre-push — max-parents · unrelated his",
+  "body": "تنبيه موسى — العشر شاشات #69 و#70 و#72 و#75 و#76 و#77 و#78 و#79 و#80 و#81: صفر من العشرة مقفول بدليل كامل، وmain على 3eb7052bbd6b298276fbc756a6021f80317aa91a، ومفيش جاهز للدمج عند كيت دلوقتي.\nالجديد ب",
   "via": "None",
-  "at": "2026-12-24T10:00:11.720545+00:00",
+  "at": "2026-12-24T10:03:36.445475+00:00",
   "att_url": "None",
   "att_name": "None",
   "att_type": "None",
@@ -466,5 +415,7 @@
    "team": "instinct",
    "me": false
   }
- ]
+ ],
+ "token_candidates_present": [],
+ "token_used": null
 }
