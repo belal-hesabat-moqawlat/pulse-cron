@@ -67,6 +67,7 @@ jobs:
           LOG_PATH = "alerts/last-run.json"
           IDLE_MIN = 30
 
+          POSTED_IDS = []
           out = {"run_id": RUN_ID, "at": NOW.isoformat(), "notes": [], "errors": [],
                  "alerts": [], "posts": [], "feed_rows": 0, "feed_sample": None, "desks": None,
                  "token_candidates_present": None, "token_used": None}
@@ -102,6 +103,7 @@ jobs:
                   "p_to": None, "p_reply_to": None, "p_via": None,
                   "p_att_url": None, "p_att_name": None, "p_att_type": None, "p_att_size": None})
               out["posts"].append({"body": body, "resp": resp})
+              POSTED_IDS.append(str(resp))
               return resp
 
           def rows_of(obj):
@@ -234,16 +236,21 @@ jobs:
           except Exception as e:
               out["errors"].append("blockers: %s" % e)
 
-          if out["posts"] and CODE:
+          if CODE:
               try:
+                  tracked = state.get("recent_posts", []) + POSTED_IDS
+                  state["recent_posts"] = tracked[-10:]
                   feed2 = rpc("hq_feed", {"p_code": CODE})
                   ids = set()
                   for r in rows_of(feed2):
                       v = pick(r, ["id"])
                       if v is not None:
                           ids.add(str(v))
-                  got = [str(p.get("resp")) for p in out["posts"] if str(p.get("resp")) in ids]
-                  out["readback"] = {"posted": len(out["posts"]), "found_in_feed": len(got), "ids": got}
+                  found = [i for i in state["recent_posts"] if i in ids]
+                  missing = [i for i in state["recent_posts"] if i not in ids]
+                  out["readback"] = {"tracked": len(state["recent_posts"]),
+                                     "found_in_feed": len(found), "ids_found": found,
+                                     "ids_missing": missing}
               except Exception as e:
                   out["notes"].append("readback failed: %s" % e)
 
