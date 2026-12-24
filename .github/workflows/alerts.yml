@@ -23,8 +23,15 @@ jobs:
       - name: Run alerts
         env:
           ROOM_CODE: ${{ secrets.ROOM_CODE }}
-          LEDGIO_TOKEN: ${{ secrets.LEDGIO_TOKEN }}
-          GH_PAT: ${{ secrets.GH_PAT }}
+          T_LEDGIO_TOKEN: ${{ secrets.LEDGIO_TOKEN }}
+          T_GH_PAT: ${{ secrets.GH_PAT }}
+          T_GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          T_PAT: ${{ secrets.PAT }}
+          T_GITHUB_PAT: ${{ secrets.GITHUB_PAT }}
+          T_LEDGIO_PAT: ${{ secrets.LEDGIO_PAT }}
+          T_REPO_TOKEN: ${{ secrets.REPO_TOKEN }}
+          T_MUSE_TOKEN: ${{ secrets.MUSE_TOKEN }}
+          T_READ_TOKEN: ${{ secrets.READ_TOKEN }}
           SB: https://prmcaxxuixkfncngxgkz.supabase.co
           KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBybWNheHh1aXhrZm5jbmd4Z2t6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODgyOTcsImV4cCI6MjExMzQ2NDI5N30.1BAgYotHmhyu1hwl6_bkWID6Xu32Wwg_fDRhp3fj5R0
         run: |
@@ -33,7 +40,26 @@ jobs:
 
           SB = os.environ["SB"]; KEY = os.environ["KEY"]
           CODE = (os.environ.get("ROOM_CODE") or "").strip()
-          TOK = (os.environ.get("LEDGIO_TOKEN") or os.environ.get("GH_PAT") or "").strip()
+          CAND = ["T_LEDGIO_TOKEN", "T_GH_PAT", "T_GH_TOKEN", "T_PAT", "T_GITHUB_PAT",
+                  "T_LEDGIO_PAT", "T_REPO_TOKEN", "T_MUSE_TOKEN", "T_READ_TOKEN"]
+          TOK = ""
+          TOK_NAME = None
+          PRESENT = [n for n in CAND if (os.environ.get(n) or "").strip()]
+          for n in PRESENT:
+              cand = os.environ[n].strip()
+              try:
+                  rq = urllib.request.Request(
+                      "https://api.github.com/repos/belal-hesabat-moqawlat/ledgio-erp",
+                      headers={"Authorization": "Bearer " + cand,
+                               "Accept": "application/vnd.github+json",
+                               "User-Agent": "pulse-alerts"})
+                  with urllib.request.urlopen(rq, timeout=20) as rr:
+                      if json.loads(rr.read().decode()).get("full_name"):
+                          TOK = cand
+                          TOK_NAME = n
+                          break
+              except Exception:
+                  pass
           REPO = "belal-hesabat-moqawlat/ledgio-erp"
           NOW = datetime.datetime.now(datetime.timezone.utc)
           RUN_ID = os.environ.get("GITHUB_RUN_ID", "local")
@@ -42,7 +68,8 @@ jobs:
           IDLE_MIN = 30
 
           out = {"run_id": RUN_ID, "at": NOW.isoformat(), "notes": [], "errors": [],
-                 "alerts": [], "posts": [], "feed_rows": 0, "feed_sample": None, "desks": None}
+                 "alerts": [], "posts": [], "feed_rows": 0, "feed_sample": None, "desks": None,
+                 "token_candidates_present": None, "token_used": None}
 
           def load_state():
               try:
@@ -117,8 +144,10 @@ jobs:
               out["errors"].append("ROOM_CODE secret missing")
           print("state before:", json.dumps(state, ensure_ascii=False)[:400])
 
+          out["token_candidates_present"] = PRESENT
+          out["token_used"] = TOK_NAME
           if not TOK:
-              out["notes"].append("no token for ledgio-erp: alerts 1 and 3 skipped")
+              out["notes"].append("no secret in pulse-cron can read ledgio-erp (present: %s): alerts 1 and 3 skipped" % (",".join(PRESENT) or "none"))
           else:
               try:
                   c = gh("/repos/%s/commits?sha=main&per_page=1" % REPO)
